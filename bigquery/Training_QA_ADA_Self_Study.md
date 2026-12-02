@@ -71,6 +71,8 @@ This is a warning, not an error. You can continue. Do not run `ada upgrade` unle
 
 The dev key does not have the permission for that command. Ask your trainer.
 
+If `ada dag trigger` fails, also check the ADA version with `ada --version`. It must be 0.6.3 or newer. With `--wait`, the dev key also needs the GET rule `dagger/v2/dags/**`.
+
 **1.15 ADA previews or writes SQL that looks like Snowflake SQL, for example `DATEDIFF` or `count_if`**
 
 `target_database: BIGQUERY` is missing in `config/pipeline.yaml`. The setup script sets it. Run `python3 scripts/setup.py` again, or add the line yourself, and ask ADA to preview or generate the SQL again.
@@ -232,6 +234,8 @@ Ask ADA to check the Mermaid syntax in the design document.
 **4.4 ADA keeps proposing a new zone hub, or the plan shows `+` for one**
 
 ADA did not reuse `H_TAXI_ZONE`. Point it explicitly to the file `packages/traffic_dv_<your_alias>/h_taxi_zone.yaml` and ask it to update the design and the diagram.
+
+If the file does not exist in your project, ADA cannot reuse the hub. Pull only that entity: `ada pull -p TRAFFIC_DV_<YOUR_ALIAS> --name H_TAXI_ZONE`. If ADA starts pulling many taxi entities or whole packages, stop it and tell it: "Pull only the entity `H_TAXI_ZONE`. Do not pull other entities or packages." Extra pulled files do no harm in ADE.
 
 **4.5 The plan does not show `~ H_TAXI_ZONE`**
 

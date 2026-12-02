@@ -159,13 +159,16 @@ There are several ways to handle this. Think about each before you read on:
 
 2) **Example prompt:**
 
-> Push the FLEETOPS staging package. Commit it in ADE with the message "Stage movement timestamps as text", promote it to DEV, deploy it and wait for the deployment. Then trigger the DAG `FLEETOPS_<YOUR_ALIAS>` in dev and wait for it to finish.
+> Push the FLEETOPS staging package. Commit it in ADE with the message "Stage movement timestamps as text", promote it to DEV, deploy it and wait for the deployment. Then run only the loads that did not succeed in the DAG `FLEETOPS_<YOUR_ALIAS>` in dev: the staging load and the PSA load of `FLEETOPS_FLEET_MOVEMENT`. Wait for them to finish.
 
-**Under the hood:** `ada push -p STG_FLEETOPS_<YOUR_ALIAS>`, `ada deploy commit`, `ada deploy promote --to DEV`, `ada deploy start --to DEV --wait`, then `ada dag trigger --dag-id FLEETOPS_<YOUR_ALIAS> --env dev --wait`
+**Under the hood:** `ada push -p STG_FLEETOPS_<YOUR_ALIAS>`, `ada deploy commit`, `ada deploy promote --to DEV`, `ada deploy start --to DEV --wait`. Then `ada workflow describe --env dev --dag-id FLEETOPS_<YOUR_ALIAS>` to find the load names, and `ada dag trigger --dag-id FLEETOPS_<YOUR_ALIAS> --env dev --load <STAGING_LOAD> --load <PSA_LOAD> --wait`
+
+> **Note:** The vehicle and shift loads already succeeded, so you do not need to run them again. `--load` runs only the loads you name, and can be repeated. The PSA load of the movement did not run in the failed run, so it must be named too. If the command does not know `--load` or fails with a permission error, check that `ada --version` shows 0.6.3 or newer and that your dev API key has the GET rule `dagger/v2/dags/**`. Ask your trainer to check the key.
+{: .exercise-note}
 
 ### Checkpoint C
 
-The DAG succeeds. Check the row counts in BigQuery Studio:
+The run succeeds. Check the row counts in BigQuery Studio:
 
 ```sql
 select 'stg vehicle' as entity, count(*) as row_count, 42 as expected_count
@@ -193,7 +196,7 @@ from `agiledataengine-training`.psa_<your_alias>.PSA_FLEETOPS_FLEET_MOVEMENT;
 
 The `EU format` row shows that the EU-format movements are there, as text.
 
-> **Why did vehicles and shifts not load twice?** The DAG ran all six loads again. Each staging load first truncates its table and then reads its file, so staging holds one copy of each file. The PSA loads add only rows that are new or have changed, and nothing had changed in vehicle and shift.
+> **Why did vehicles and shifts not load twice?** You ran only the movement loads, so the other loads did not run again. A full DAG run would not have doubled them either. Each staging load first truncates its table and then reads its file, so staging holds one copy of each file. The PSA loads add only rows that are new or have changed, and nothing had changed in vehicle and shift.
 {: .exercise-note}
 
 ---

@@ -91,6 +91,12 @@ ADE environment reachable: <tenant ID>/<installation>/design
 ADE environment reachable: <tenant ID>/<installation>/dev
 ```
 
+Then check the ADA version. It must be **0.6.3 or newer**:
+
+```bash
+ada --version
+```
+
 ### Check your configuration
 
 From now on, you work through ADA. Start ADA in your AI tool:
@@ -191,6 +197,11 @@ CALL ade_training_dev_saas.staging.load_files_to_blob ('<your_alias>', 2);
 5) Open DEV <span class="ui-action">Workflow Orchestration</span>, find the DAG `TAXIDATA_<YOUR_ALIAS>`, switch it <span class="ui-action">on</span> with the toggle, and check in the <span class="ui-action">Graph view</span> that your loads are there. Then trigger it. **Example prompt:**
 
 > Trigger the DAG `TAXIDATA_<YOUR_ALIAS>` in dev and wait for it to finish.
+
+**Under the hood:** `ada dag trigger --dag-id TAXIDATA_<YOUR_ALIAS> --env dev --wait`
+
+> **Note:** If the command fails with a permission error, check two things: that `ada --version` shows 0.6.3 or newer, and that your dev API key has the GET rule `dagger/v2/dags/**`. Ask your trainer to check the key.
+{: .exercise-note}
 
 ### Checkpoint A2
 

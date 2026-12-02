@@ -78,6 +78,9 @@ Estimated duration: 30 minutes
 - **no** `+` for a zone or location hub
 - nothing else modified
 
+> **Note:** If you pulled only `H_TAXI_ZONE` in Exercise 3, the plan also lists the other entities of `TRAFFIC_DV_<YOUR_ALIAS>` as `-` (deleted). This is only because they are not in your project. The push does not delete them, because deleting needs `--allow-delete`. Do not allow ADA to use it.
+{: .exercise-note}
+
 3) Review the generated entities. **Example prompt:**
 
 > Show me a summary of the generated entities, one row per entity: name, schema, package, business key or parent entities, and source entities. Then list the loads you added to `H_TAXI_ZONE`, one row per load, with the source column and how a NULL value is handled.

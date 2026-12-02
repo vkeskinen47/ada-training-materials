@@ -23,7 +23,19 @@ Estimated duration: 5 minutes
 
 The Data Vault types (`HUB`, `LINK`, `SAT`, `SAT_C`, `S_SAT`) must point to `rdv_<your_alias>`, and the postfix must be `<YOUR_ALIAS>`. If something is missing, ask ADA to add it as in Exercise 1.
 
-2) Write down the business question in your own words, in a note, **not to ADA yet**. You give it to ADA in the next step. For example:
+2) Check that the zone hub is in your project as YAML. **Example prompt:**
+
+> Does the file `packages/traffic_dv_<your_alias>/h_taxi_zone.yaml` exist? Only check. Do not change or pull anything.
+
+If it exists, go on to the next step. If it does not, for example because you built the basic-training model by hand in ADE, pull **only that one entity**. The design needs nothing else from the taxi data. **Example prompt:**
+
+> Pull only the entity `H_TAXI_ZONE` from the package `TRAFFIC_DV_<YOUR_ALIAS>` in ADE into `packages/`. Do not pull other entities, whole packages or everything (`--all`).
+
+**Under the hood:** `ada pull -p TRAFFIC_DV_<YOUR_ALIAS> --name H_TAXI_ZONE`
+
+The pull must report `Entities : 1` and create only `packages/traffic_dv_<your_alias>/h_taxi_zone.yaml`. If ADA pulled more, it does no harm in ADE, but tell ADA to continue with `h_taxi_zone.yaml` only.
+
+3) Write down the business question in your own words, in a note, **not to ADA yet**. You give it to ADA in the next step. For example:
 
 > *PackageDelivery wants to know in which NYC areas its fleet has idle, passenger-capable capacity at times when taxi demand exists, and what that capacity would earn as taxi service.*
 
@@ -42,7 +54,7 @@ Estimated duration: 15 minutes
 >
 > The business question: [paste your business question]
 >
-> Check the existing Data Vault packages in `packages/` and reuse existing hubs where the business concept is the same. Create a design document in `design/`. Identify hubs, links and satellites with their business keys, and add an entity relationship diagram. Design the Data Vault layer only. The publish layer comes later. Do not generate any entity YAML yet.
+> Check the existing Data Vault packages in `packages/` and reuse existing hubs where the business concept is the same. Work only with the files in this project and do not pull anything from ADE. Create a design document in `design/`. Identify hubs, links and satellites with their business keys, and add an entity relationship diagram. Design the Data Vault layer only. The publish layer comes later. Do not generate any entity YAML yet.
 
 **Under the hood:** ADA uses its Data Vault analysis skill. It reads the staging YAML and `config/pipeline.yaml`, and writes `design/dv_design_<name>.md` with a Mermaid diagram.
 
@@ -85,7 +97,7 @@ Check: does the design use the existing `H_TAXI_ZONE`, or does it create a new h
 
 If it creates a new hub, **example prompt:**
 
-> The zone IDs in FLEETOPS are the same NYC taxi zone IDs as in basic training. Do not create a new hub for them. Use the existing hub `rdv_<your_alias>.H_TAXI_ZONE` from `packages/traffic_dv_<your_alias>/h_taxi_zone.yaml`. Update the design and the diagram.
+> The zone IDs in FLEETOPS are the same NYC taxi zone IDs as in basic training. Do not create a new hub for them. Use the existing hub `rdv_<your_alias>.H_TAXI_ZONE` from `packages/traffic_dv_<your_alias>/h_taxi_zone.yaml`. Read only that file for it, and do not pull or read other taxi entities. Update the design and the diagram.
 
 <details markdown="1">
 <summary markdown="span">Why this matters</summary>

@@ -138,13 +138,16 @@ There are several ways to handle this. Think about each before you read on:
 
 2) **Example prompt:**
 
-> Push the FLEETOPS staging package. Commit it in ADE with the message "Stage movement timestamps as text", promote it to DEV, deploy it and wait for the deployment. Then trigger the DAG `FLEETOPS_<YOUR_ALIAS>` in dev and wait for it to finish.
+> Push the FLEETOPS staging package. Commit it in ADE with the message "Stage movement timestamps as text", promote it to DEV, deploy it and wait for the deployment. Then run only the failed load of `STG_FLEETOPS_FLEET_MOVEMENT` in the DAG `FLEETOPS_<YOUR_ALIAS>` in dev, and wait for it to finish.
 
-**Under the hood:** `ada push -p STG_FLEETOPS_<YOUR_ALIAS>`, `ada deploy commit`, `ada deploy promote --to DEV`, `ada deploy start --to DEV --wait`, then `ada dag trigger --dag-id FLEETOPS_<YOUR_ALIAS> --env dev --wait`
+**Under the hood:** `ada push -p STG_FLEETOPS_<YOUR_ALIAS>`, `ada deploy commit`, `ada deploy promote --to DEV`, `ada deploy start --to DEV --wait`. Then `ada workflow describe --env dev --dag-id FLEETOPS_<YOUR_ALIAS>` to find the load name, and `ada dag trigger --dag-id FLEETOPS_<YOUR_ALIAS> --env dev --load <LOAD_NAME> --wait`
+
+> **Note:** The vehicle and shift loads already succeeded, so you do not need to run them again. `--load` runs only the load you name. In real projects this is faster and avoids side effects in loads that were fine. If the command does not know `--load` or fails with a permission error, check that `ada --version` shows 0.6.3 or newer and that your dev API key has the GET rule `dagger/v2/dags/**`. Ask your trainer to check the key.
+{: .exercise-note}
 
 ### Checkpoint C
 
-The DAG succeeds. Check the row counts:
+The load succeeds. Check the row counts:
 
 ```sql
 select 'vehicle' as entity, count(*) as row_count, 42 as expected_count
@@ -163,7 +166,7 @@ where movement_start_ts like '__.__.____%';
 
 The last row shows that the EU-format movements are there, as text.
 
-> **Why did vehicles and shifts not load twice?** The DAG ran all three loads again, but Databricks remembers which files a table has already loaded and skips them. Only `fleet_movement.csv` was loaded this time, because its earlier load failed.
+> **Why did vehicles and shifts not load twice?** You ran only the movement load, so the other two did not run again. A full DAG run would not have doubled them either, because Databricks remembers which files a table has already loaded and skips them. Only `fleet_movement.csv` was loaded this time, because its earlier load failed.
 {: .exercise-note}
 
 ---
